@@ -32,7 +32,7 @@ jobs:
           uv run --no-sync python -c "import os, river, numpy; print('River', river.__version__, river.__file__); print('NumPy', numpy.__version__); assert river.__file__.startswith(os.environ['GITHUB_WORKSPACE'] + '/river/')"
 
       - name: Check the study procedure
-        run: uv run --no-sync python -m pytest lab9 -v
+        run: uv run --no-sync python -m pytest lab9/test_split_study.py -v
 
       - name: Run both splits
         run: uv run --no-sync python -m lab9.split_study --output lab9-report
