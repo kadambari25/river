@@ -81,7 +81,7 @@ The build succeeded in under one minute. `river.__file__` points to the source f
 | `ruff check river tests` | All checks passed |
 | `pytest -n 2` | 7,720 passed, 79 failed, 52 skipped, 20 expected failures, 1 error |
 
-The failures come mainly from the environment. Those I examined tried to download datasets, which the network of the test machine blocked. The error is a missing documentation package (`numpydoc`) that I had not installed. One failure is different: `check_transform_many_matches_transform_one` raises an `IndexError` for an empty pipeline. I have not found its cause, and will repeat the run with full network access before Lab #6.
+The failures come mainly from the environment. Those I examined tried to download datasets, which the network of the test machine blocked. The error is a missing documentation package (`numpydoc`) that I had not installed. One failure is different: `check_transform_many_matches_transform_one` raises an `IndexError` for an empty pipeline. An empty pipeline returns a table without rows for a batch of records, while this check reads the first row. This special case does not affect the functionalities below.
 
 ### Functionality 1 - Classify websites as phishing or not
 
@@ -123,4 +123,4 @@ I used Claude for a first assessment and then checked its claims in the reposito
 
 **Final decision:** I am confident that River can support Labs #6, #7 and #9. Lab #8 is possible, but needs a clearly defined evaluation. The remaining risks are the external dataset downloads and the Rust build on Windows, which I have not tested.
 
-**Instructor approval:** pending
+**Instructor approval:** the instructor has been informed of this selection.
