@@ -1,0 +1,43 @@
+split,scope,model,seed,cases,users,mae,rmse
+random,known,Average rating,,19960,941,0.9410,1.1206
+random,known,Baseline,,19960,941,0.7852,0.9924
+random,known,BiasedMF,1,19960,941,0.7729,0.9804
+random,known,BiasedMF,2,19960,941,0.7745,0.9819
+random,known,BiasedMF,3,19960,941,0.7742,0.9810
+random,known,BiasedMF,4,19960,941,0.7743,0.9817
+random,known,BiasedMF,5,19960,941,0.7753,0.9816
+random,new,Average rating,,40,23,1.3852,1.6585
+random,new,Baseline,,40,23,0.7964,0.9835
+random,new,BiasedMF,1,40,23,0.8074,0.9949
+random,new,BiasedMF,2,40,23,0.8003,0.9820
+random,new,BiasedMF,3,40,23,0.8143,0.9924
+random,new,BiasedMF,4,40,23,0.7891,0.9790
+random,new,BiasedMF,5,40,23,0.7961,0.9833
+random,all,Average rating,,20000,941,0.9419,1.1219
+random,all,Baseline,,20000,941,0.7852,0.9924
+random,all,BiasedMF,1,20000,941,0.7730,0.9804
+random,all,BiasedMF,2,20000,941,0.7746,0.9819
+random,all,BiasedMF,3,20000,941,0.7743,0.9810
+random,all,BiasedMF,4,20000,941,0.7743,0.9817
+random,all,BiasedMF,5,20000,941,0.7754,0.9816
+chronological,known,Average rating,,2863,107,0.9590,1.1339
+chronological,known,Baseline,,2863,107,0.8455,1.0660
+chronological,known,BiasedMF,1,2863,107,0.8232,1.0442
+chronological,known,BiasedMF,2,2863,107,0.8172,1.0377
+chronological,known,BiasedMF,3,2863,107,0.8310,1.0512
+chronological,known,BiasedMF,4,2863,107,0.8295,1.0504
+chronological,known,BiasedMF,5,2863,107,0.8261,1.0484
+chronological,new,Average rating,,17137,225,0.9459,1.1166
+chronological,new,Baseline,,17137,225,0.8360,1.0411
+chronological,new,BiasedMF,1,17137,225,0.8383,1.0438
+chronological,new,BiasedMF,2,17137,225,0.8377,1.0422
+chronological,new,BiasedMF,3,17137,225,0.8398,1.0450
+chronological,new,BiasedMF,4,17137,225,0.8396,1.0447
+chronological,new,BiasedMF,5,17137,225,0.8381,1.0428
+chronological,all,Average rating,,20000,301,0.9478,1.1191
+chronological,all,Baseline,,20000,301,0.8374,1.0447
+chronological,all,BiasedMF,1,20000,301,0.8362,1.0439
+chronological,all,BiasedMF,2,20000,301,0.8348,1.0416
+chronological,all,BiasedMF,3,20000,301,0.8385,1.0459
+chronological,all,BiasedMF,4,20000,301,0.8382,1.0455
+chronological,all,BiasedMF,5,20000,301,0.8364,1.0436

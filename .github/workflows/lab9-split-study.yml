@@ -37,8 +37,11 @@ jobs:
       - name: Run both splits
         run: uv run --no-sync python -m lab9.split_study --output lab9-report
 
-      - name: Print the compressed observations
-        run: base64 -w 1000 lab9-report/observations.csv.gz | sed 's/^/OBS /'
+      - name: Compare with the committed results
+        run: |
+          for name in splits scores comparison; do
+            diff "lab9/results/$name.csv" "lab9-report/$name.csv" && echo "$name.csv is identical"
+          done
 
       - name: Upload the results
         uses: actions/upload-artifact@v4
