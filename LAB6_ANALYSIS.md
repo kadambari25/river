@@ -114,6 +114,6 @@ Effort and impact are judgments based on the source and its history, not measure
 | Kadambari Suresh / `kadambari25` | C1 | `iter_arff` split by Extract Method | https://github.com/kadambari25/river/commit/218d109dc1c47c4764d399f2c5694972e11f40c5 | [Test run for this commit](https://github.com/kadambari25/river/actions/runs/51611913714) |
 
 **Completed template location:** [LAB6_ANALYSIS.md on `semester-investigation`](https://github.com/kadambari25/river/blob/semester-investigation/LAB6_ANALYSIS.md)  
-**Template/report commit link:** [history of LAB6_ANALYSIS.md](https://github.com/kadambari25/river/commits/semester-investigation/LAB6_ANALYSIS.md)
+**Template/report commit link:** https://github.com/kadambari25/river/commit/3cdb0dc3be1b41385e00ca23ebe680e34655192e
 
 **Evidence preservation note:** The downloadable reports in GitHub Actions expire after 30 days. Their essential figures are therefore recorded in the tables above.
