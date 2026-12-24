@@ -72,5 +72,5 @@ Films that users rated with 1 star received an average prediction of 2.63. The p
 |---|---|
 | Final `LAB8_ANALYSIS.md` URL | https://github.com/kadambari25/river/blob/semester-investigation/LAB8_ANALYSIS.md |
 | Pull request URL | https://github.com/kadambari25/river/pull/2 |
-| Merged-commit URL | Recorded in the pull request |
+| Merged-commit URL | https://github.com/kadambari25/river/commit/a4dce146fef2efdbbf3d79a7943dcf0a00333213 |
 | Kadambari Suresh — evaluation script, checks and workflow | https://github.com/kadambari25/river/commit/3319508c095f5f2b69b83c4ee46c0231e30e0b4d |
