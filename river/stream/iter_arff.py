@@ -15,12 +15,15 @@ if typing.TYPE_CHECKING:
     from river.base.typing import FeatureName
     from river.stream.typing import Compression, FilePath
 
+    Cast: typing.TypeAlias = type[float] | None
+
 
 _ESCAPE_PATTERN = re.compile(r"\\([0-9]{1,3}|u[0-9a-f]{4}|.)")
 _DENSE_VALUE_PATTERN = re.compile(
     r"""\s*('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^\s,'"%{}]+|\{[^{}]*\})\s*(,|(?=%|$))"""
 )
 _DENSE_UNQUOTED_PATTERN = re.compile(r"""\s*[^\s,'"%{}]+\s*(?:,\s*[^\s,'"%{}]+\s*)*""")
+_UNQUOTED_DELIMITERS = frozenset(" \t'\"")
 _ESCAPES = {
     "\\": "\\",
     '"': '"',
@@ -90,6 +93,77 @@ def _parse_dense_row(row: str, n_attrs: int) -> list[str]:
     if len(values) != n_attrs or any(value.startswith("{") for value in values):
         raise ValueError
     return values
+
+
+def _join_quoted_entries(value: str, entries: typing.Iterator[str]) -> str:
+    quote = value[0]
+    while not value.rstrip().endswith(quote):
+        try:
+            value += "," + next(entries)
+        except StopIteration as error:
+            raise ValueError from error
+    return value.rstrip()
+
+
+def _parse_sparse_value(
+    value: str,
+    cast: Cast,
+    allowed_values: set[str] | None,
+    entries: typing.Iterator[str],
+) -> float | str | None:
+    if value[0] == "?" and value.strip() == "?":
+        return None
+    if cast is not None:
+        return cast(value)
+    value = value.strip()
+    if allowed_values is not None and value in allowed_values:
+        return value
+    if value[0] in "'\"":
+        value = _parse_quoted_value(_join_quoted_entries(value, entries))
+    elif not _UNQUOTED_DELIMITERS.isdisjoint(value):
+        raise ValueError
+    if allowed_values is not None and value not in allowed_values:
+        raise ValueError
+    return value
+
+
+def _read_sparse_row(
+    row: str,
+    names: list[str],
+    casts: list[Cast],
+    nominal_values: list[set[str] | None],
+    target_names: set[str],
+) -> dict[FeatureName, typing.Any]:
+    if row[0] != "{" or row[-1] != "}":
+        raise ValueError
+    x: dict[FeatureName, typing.Any] = {}
+    content = row[1:-1].strip()
+    entries = iter(content.split(",") if content else [])
+    for entry in entries:
+        name_index, raw_value = entry.split(maxsplit=1)
+        index = int(name_index)
+        if not 0 <= index < len(names):
+            raise ValueError
+        name = names[index]
+        value = _parse_sparse_value(raw_value, casts[index], nominal_values[index], entries)
+        if value is not None or name in target_names:
+            x[name] = value
+    return x
+
+
+def _read_dense_row(row: str, names: list[str], casts: list[Cast]) -> dict[FeatureName, typing.Any]:
+    x: dict[FeatureName, typing.Any] = {}
+    for name, cast, value in zip(names, casts, _parse_dense_row(row, len(names))):
+        if value == "?":
+            continue
+        if not value:
+            raise ValueError
+        if value[0] in "'\"":
+            value = _parse_quoted_value(value)
+        elif cast is None and not _UNQUOTED_DELIMITERS.isdisjoint(value):
+            raise ValueError
+        x[name] = cast(value) if cast else value
+    return x
 
 
 def iter_arff(
@@ -250,9 +324,10 @@ def iter_arff(
         raise scipy.io.arff.ParseArffError(msg)
 
     names = [attr.name for attr in attrs]
-    n_attrs = len(names)
     # HACK: it's a bit hacky to rely on class name to determine what casting to apply
-    casts = [float if attr.__class__.__name__ == "NumericAttribute" else None for attr in attrs]
+    casts: list[Cast] = [
+        float if attr.__class__.__name__ == "NumericAttribute" else None for attr in attrs
+    ]
     nominal_values = [set(attr.values) if attr.type_name == "nominal" else None for attr in attrs]
     target_names = {target} if isinstance(target, str) else set(target or [])
     defaults = (
@@ -265,79 +340,17 @@ def iter_arff(
         else {}
     )
 
-    for r in buffer:
-        if len(r) == 0:
+    for line in buffer:
+        row = line.strip()
+        if not row or row.startswith("%"):
             continue
 
-        x: dict[FeatureName, typing.Any]
+        x = (
+            _read_sparse_row(row, names, casts, nominal_values, target_names)
+            if sparse
+            else _read_dense_row(row, names, casts)
+        )
         y: typing.Any | dict[FeatureName, typing.Any] | None
-
-        # Read row
-        if sparse:
-            x = {}
-            row = r.strip()
-            if not row or row.startswith("%"):
-                continue
-            if row[0] != "{" or row[-1] != "}":
-                raise ValueError
-            entries = row[1:-1].strip()
-            sparse_entries = iter(entries.split(",") if entries else [])
-            for entry in sparse_entries:
-                name_index, val = entry.split(maxsplit=1)
-                index = int(name_index)
-                if not 0 <= index < n_attrs:
-                    raise ValueError
-                name = names[index]
-                cast = casts[index]
-                if cast is not None:
-                    if val[0] == "?" and val.strip() == "?":
-                        if name in target_names:
-                            x[name] = None
-                    else:
-                        x[name] = cast(val)
-                    continue
-
-                val = val.strip()
-                if val == "?":
-                    if name in target_names:
-                        x[name] = None
-                    continue
-
-                allowed_values = nominal_values[index]
-                if allowed_values is not None and val in allowed_values:
-                    x[name] = val
-                    continue
-
-                quoted = val[0] in "'\""
-                if quoted:
-                    quote = val[0]
-                    while not val.rstrip().endswith(quote):
-                        try:
-                            val += "," + next(sparse_entries)
-                        except StopIteration as error:
-                            raise ValueError from error
-                    val = _parse_quoted_value(val.rstrip())
-                else:
-                    if " " in val or "\t" in val or "'" in val or '"' in val:
-                        raise ValueError
-                if allowed_values is not None and val not in allowed_values:
-                    raise ValueError
-                x[name] = val
-        else:
-            row = r.strip()
-            if not row or row.startswith("%"):
-                continue
-            x = {}
-            for name, cast, val in zip(names, casts, _parse_dense_row(row, n_attrs)):
-                if val == "?":
-                    continue
-                if not val:
-                    raise ValueError
-                if val[0] in "'\"":
-                    val = _parse_quoted_value(val)
-                elif cast is None and (" " in val or "\t" in val or "'" in val or '"' in val):
-                    raise ValueError
-                x[name] = cast(val) if cast else val
 
         # Handle target
         if target is None:
