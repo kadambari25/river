@@ -1,0 +1,51 @@
+name: Lab9 - Compare data splits
+
+on:
+  push:
+    branches:
+      - semester-investigation
+      - 'lab9-*'
+
+permissions:
+  contents: read
+
+jobs:
+  split-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out this exact revision
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+
+      - name: Build and install River from this checkout
+        run: uv sync --locked --no-group docs
+
+      - name: Confirm which code is executed
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv run --no-sync python -c "import os, river, numpy; print('River', river.__version__, river.__file__); print('NumPy', numpy.__version__); assert river.__file__.startswith(os.environ['GITHUB_WORKSPACE'] + '/river/')"
+
+      - name: Check the study procedure
+        run: uv run --no-sync python -m pytest lab9 -v
+
+      - name: Run both splits
+        run: uv run --no-sync python -m lab9.split_study --output lab9-report
+
+      - name: Compare with the committed results
+        run: |
+          for name in splits scores comparison; do
+            diff "lab9/results/$name.csv" "lab9-report/$name.csv" && echo "$name.csv is identical"
+          done
+
+      - name: Upload the results
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab9-report
+          path: lab9-report/
+          retention-days: 90
