@@ -84,7 +84,7 @@ In step 2, the old check expected Terminator, Superman and Star Wars but receive
 | GitHub evidence | Link |
 |---|---|
 | Lab #7 pull request (within the fork) | https://github.com/kadambari25/river/pull/1 |
-| **Merged commit** on `semester-investigation` | Recorded in the [pull request](https://github.com/kadambari25/river/pull/1) |
+| **Merged commit** on `semester-investigation` | [`7241888b513187ba030ebf62845a9f2d6a608a57`](https://github.com/kadambari25/river/commit/7241888b513187ba030ebf62845a9f2d6a608a57) |
 | Final `LAB7_ANALYSIS.md` on merged branch | https://github.com/kadambari25/river/blob/semester-investigation/LAB7_ANALYSIS.md |
 | Kadambari Suresh: baseline case, checks and workflow | https://github.com/kadambari25/river/commit/1725373cdf282defb7573f2e8f5a3094c876a3d3 |
 | Kadambari Suresh: behavior change | https://github.com/kadambari25/river/commit/e1f60b1ad82c81d03b6bf37c02f77bc8af769a30 |
