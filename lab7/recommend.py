@@ -30,4 +30,5 @@ def train(ratings: list[Rating], n_epochs: int = 50, seed: int = 42) -> reco.Bia
 
 def recommend(model: reco.base.Ranker, user: str, ratings: list[Rating], k: int = 3) -> list[str]:
     items = {item for _, item, _ in ratings}
-    return model.rank(user, items)[:k]
+    already_rated = {item for rater, item, _ in ratings if rater == user}
+    return model.rank(user, items - already_rated)[:k]
