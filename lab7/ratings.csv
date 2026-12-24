@@ -1,0 +1,21 @@
+user,item,rating
+Alice,Superman,8
+Alice,Terminator,9
+Alice,Star Wars,7
+Alice,Notting Hill,2
+Alice,Harry Potter,5
+Bob,Superman,8
+Bob,Terminator,9
+Bob,Star Wars,7
+Bob,Notting Hill,2
+Carol,Notting Hill,9
+Carol,Love Actually,8
+Carol,Harry Potter,7
+Carol,Terminator,2
+Dave,Star Wars,9
+Dave,Superman,7
+Dave,Alien,8
+Dave,Love Actually,3
+Erin,Love Actually,9
+Erin,Notting Hill,8
+Erin,Alien,2
