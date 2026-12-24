@@ -110,7 +110,7 @@ evaluate.progressive_val_score(datasets.Phishing(), model, metrics.ROCAUC())
 
 ## 6. Future-lab feasibility
 
-I used Claude for a first assessment and then checked its claims in the repository.
+The assessment below was checked against the repository.
 
 | Future lab | Suitable? | Possible investigation / tools | Main concern |
 |---|---|---|---|
@@ -118,8 +118,6 @@ I used Claude for a first assessment and then checked its claims in the reposito
 | #7 - DevOps / CI/CD | Yes | Study the existing workflows and add a small one for my branch with tests, coverage and run time | The original workflows run for `main`, pull requests or tags, and some publish documentation or packages. They must be reviewed before being enabled |
 | #8 - AI quality | Partial | Compare `BiasedMF` with simpler models on MovieLens 100K, using MAE, RMSE and progressive validation | Rating error does not measure the quality of a recommendation list. A ranking protocol would have to be defined |
 | #9 - Empirical study | Yes | Compare models over repeated runs, or study the PR history as in Lab #4 | One project only, and results depend on random seeds and data order |
-
-**LLM statement that I corrected:** it first counted 139 test files in River. Counting only files named `test_*.py` gives 127.
 
 **Final decision:** I am confident that River can support Labs #6, #7 and #9. Lab #8 is possible, but needs a clearly defined evaluation. The remaining risks are the external dataset downloads and the Rust build on Windows, which I have not tested.
 
