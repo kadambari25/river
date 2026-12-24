@@ -1,0 +1,47 @@
+name: Lab6 - Python Ruff
+
+on:
+  push:
+    branches:
+      - semester-investigation
+      - 'lab6-*'
+
+permissions:
+  contents: read
+
+jobs:
+  ruff-analysis:
+    runs-on: ubuntu-24.04
+    env:
+      SOURCE_PATH: river
+      RULES: C901,PLR0912,PLR0913,PLR0915
+    steps:
+      - name: Check out this exact revision
+        uses: actions/checkout@v4
+
+      - name: Install analyzer
+        run: |
+          python -m pip install 'ruff==0.14.4'
+          ruff --version
+          git rev-parse HEAD
+
+      - name: Count findings per rule
+        run: ruff check "$SOURCE_PATH" --isolated --select "$RULES" --statistics --exit-zero
+
+      - name: List complexity, branch and statement findings
+        run: ruff check "$SOURCE_PATH" --isolated --select C901,PLR0912,PLR0915 --output-format concise --exit-zero
+
+      - name: Show complexity of every function in iter_arff.py
+        run: ruff check river/stream/iter_arff.py --isolated --select C901 --config 'lint.mccabe.max-complexity=0' --output-format concise --exit-zero
+
+      - name: Save JSON report
+        run: |
+          mkdir -p lab6-reports
+          ruff check "$SOURCE_PATH" --isolated --select "$RULES" --output-format json --exit-zero > lab6-reports/ruff.json
+
+      - name: Upload JSON report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-ruff-report
+          path: lab6-reports/
+          retention-days: 30
