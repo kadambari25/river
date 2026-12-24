@@ -81,7 +81,7 @@ The build succeeded in under one minute. `river.__file__` points to the source f
 | `ruff check river tests` | All checks passed |
 | `pytest -n 2` | 7,720 passed, 79 failed, 52 skipped, 20 expected failures, 1 error |
 
-The failures come mainly from the environment. Those I examined tried to download datasets, which the network of the test machine blocked. The error is a missing documentation package (`numpydoc`) that I had not installed. One failure is different: `check_transform_many_matches_transform_one` raises an `IndexError` for an empty pipeline. An empty pipeline returns a table without rows for a batch of records, while this check reads the first row. This special case does not affect the functionalities below.
+The failures come mainly from the environment. Those I examined tried to download datasets, which the network of the test machine blocked. The error is a missing documentation package (`numpydoc`) that I had not installed. One failure is different: `check_transform_many_matches_transform_one` raises an `IndexError` for `compose.Select` when no columns are selected. In that case `transform_many` returns a table without rows, while the check reads its first row. This special case does not affect the functionalities below.
 
 ### Functionality 1 - Classify websites as phishing or not
 
