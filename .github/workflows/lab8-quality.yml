@@ -1,0 +1,47 @@
+name: Lab8 - Evaluate rating predictions
+
+on:
+  push:
+    branches:
+      - semester-investigation
+      - 'lab8-*'
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out this exact revision
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+
+      - name: Build and install River from this checkout
+        run: uv sync --locked --no-group docs
+
+      - name: Confirm which code is executed
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          uv run --no-sync python -c "import os, river, numpy; print('River', river.__version__, river.__file__); print('NumPy', numpy.__version__); assert river.__file__.startswith(os.environ['GITHUB_WORKSPACE'] + '/river/')"
+
+      - name: Check the evaluation procedure
+        run: uv run --no-sync python -m pytest lab8 -v
+
+      - name: Evaluate the models on held-out MovieLens ratings
+        run: |
+          uv run --no-sync python -m lab8.evaluate --output lab8-report
+          cat lab8-report/results.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab8-report
+          path: lab8-report/
+          retention-days: 30
